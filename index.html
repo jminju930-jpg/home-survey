@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>맞춤 집 찾기 설문</title>
+<meta name="description" content="내 조건에 맞는 아파트를 추천받기 위한 설문지. 가용 현금과 집값을 넣으면 대출 한도, 취득세 같은 부대비용, 월 상환액을 바로 계산해 보여 준다. 출퇴근, 집 조건, 동네 취향, 우선순위를 묻고 답을 정리본으로 복사한다. 주택 구입 상담 신청서, 대출 계산기가 붙은 설문.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F3EFE6,#141E1C);--bg2:light-dark(#E3E8DF,#1C2A27);--card:light-dark(#FBF9F4,#1A2523);
+--ink:light-dark(#1F2A27,#ECE7DC);--sub:light-dark(#4F5B56,#A9B3AE);--main:light-dark(#1F3B36,#9CC7BC);
+--acc:light-dark(#B5523B,#E08A72);--line:light-dark(#C9C2B2,#3A4A46);--hi:light-dark(#F1D9CF,#3B2A24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0}
+header{background:#1F3B36;color:#F3EFE6;padding:40px 16px 32px}
+header .in,main{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:12px 0 0;max-width:60ch;color:#D9E2DC}
+header small{display:block;margin-top:14px;color:#B9C6BF;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:8px 12px;overflow-x:auto}
+nav a{flex:none;color:var(--main);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px}
+nav a:hover{background:var(--bg2)}
+main{padding:8px 16px 80px}
+section{padding:36px 0 8px;border-bottom:1px solid var(--line)}
+h2{font-size:26px;color:var(--main);margin-bottom:6px}
+.lead{color:var(--sub);margin:0 0 18px}
+.q{margin:22px 0}
+.q>label,.q>.t{display:block;font-weight:700;margin-bottom:8px}
+.req{color:var(--acc);font-weight:500;font-size:14px;margin-left:4px}
+.hint{display:block;color:var(--sub);font-size:14px;font-weight:400;margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer}
+.opts label:has(input:checked){background:var(--main);color:var(--bg);border-color:var(--main)}
+.opts input{accent-color:var(--acc)}
+input[type=text],input[type=number],textarea,select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input[type=text],textarea{border:2px dashed var(--main)}
+.mtag{font-size:12px;font-weight:500;color:var(--main);border:1px solid var(--main);border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:2px}
+body:not(.full) .minor{display:none!important}
+.mode .opts label{flex:1 1 240px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale label{justify-content:center}
+.ends{display:flex;justify-content:space-between;color:var(--sub);font-size:14px;margin-top:4px}
+.calc{background:#1F3B36;color:#F3EFE6;border-radius:22px;padding:18px 16px 20px;margin:18px 0;box-shadow:0 10px 24px rgb(0 0 0/.25),inset 0 -4px 0 rgb(0 0 0/.25)}
+.calc .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.calc .top b{font-family:"Noto Serif KR",serif;font-size:22px}.calc .top span{font-size:13px;color:#B9C6BF}
+.calc .res{margin:0 0 16px;border:0;padding:14px;background:#DDE6D6;color:#1F2A27;border-radius:12px;box-shadow:inset 0 3px 8px rgb(0 0 0/.25);font-variant-numeric:tabular-nums}
+.calc .res .note{color:#4F5B56}
+.calc .big div{background:#F3EFE6}.calc .big b{color:#1F3B36;font-size:28px}.calc .big .warn b{color:#B5523B}
+.calc .rows td{border-color:#B9C3B2}
+.calc .msg{background:#F1D9CF;color:#1F2A27}
+.calc .grid2 label{color:#F3EFE6}.calc .hint{color:#B9C6BF}
+.calc input,.calc select{background:#F3EFE6;color:#1F2A27;border:0;border-radius:10px;font-size:20px;font-weight:700;min-height:52px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.18)}
+.calc input{text-align:right}.calc input::placeholder{color:#9AA39E;font-weight:400;font-size:15px}
+.calc .unit span{color:#F3EFE6;font-weight:700}.calc>.note{color:#B9C6BF}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid2 label{font-weight:700;font-size:15px}
+.unit{display:flex;align-items:center;gap:6px}.unit span{color:var(--sub);flex:none}
+.res{margin-top:18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.big div{background:var(--bg2);border-radius:10px;padding:12px}
+.big b{display:block;font-family:"Noto Serif KR",serif;font-size:26px;color:var(--main);line-height:1.2}
+.big small{color:var(--sub);font-size:13px}
+.big .warn b{color:var(--acc)}
+.rows{width:100%;border-collapse:collapse;font-size:15px}
+.rows td{padding:7px 4px;border-bottom:1px solid var(--line)}.rows td:last-child{text-align:right;white-space:nowrap}
+.note{font-size:14px;color:var(--sub);margin:10px 0 0}
+.msg{background:var(--hi);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:15px}
+.msg:empty{display:none}
+.sub,.more{margin:-8px 0 22px 6px;padding:4px 0 4px 16px;border-left:3px solid var(--acc)}
+[hidden]{display:none!important}
+.pub{background:var(--bg2);border-radius:12px;padding:16px;margin:18px 0}
+.pub p{margin:0 0 12px}
+.pubrow{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.rank{width:100%;border-collapse:collapse;font-size:14px}
+.rank th,.rank td{border:1px solid var(--line);padding:6px;text-align:center}
+.rank th{background:var(--bg2)}.rank td:first-child{text-align:left}
+.rank input{width:22px;height:22px;accent-color:var(--acc)}
+button{font:700 16px "Noto Sans KR",sans-serif;min-height:48px;padding:10px 22px;border:0;border-radius:24px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:var(--main);color:var(--bg)}
+#out{width:100%;min-height:220px;margin-top:12px;font-size:14px}
+#miss{color:var(--acc);font-weight:500}
+.draft{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html{scroll-padding-top:56px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>맞춤 집 찾기 설문</h1>
+<p>예산과 출퇴근, 원하는 생활을 알려 주시면 그 조건에 맞는 아파트 단지를 골라 블로그에서 브리핑해 드립니다. 이름과 연락처는 적지 않아도 됩니다. 글에는 "30대 맞벌이, 판교 출퇴근"처럼 조건만 쓰고, 누구인지 알 수 있는 정보는 쓰지 않습니다.</p>
+<small>간단히 약 3분, 자세히 약 8분 · 실거래 데이터로 공부하며 정리하는 개인 의견이고, 투자 권유가 아닙니다.</small>
+</div></header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main id="form"></main>
+
+<template id="calcT">
+<div class="calc">
+  <div class="top"><b>대출 계산기</b><span>숫자만 넣으면 바로 계산</span></div>
+  <div class="res" id="res"><p class="note">아래 칸에 쓸 수 있는 현금을 입력하면 여기에 결과가 나와요.</p></div>
+  <div class="grid2">
+    <div><label for="c_cash">쓸 수 있는 현금</label><span class="hint">전세보증금, 지금 집 판 돈, 예적금 포함</span><div class="unit"><input type="number" id="c_cash" inputmode="numeric" placeholder="여기에 입력 (예: 30000)"><span>만원</span></div></div>
+    <div><label for="c_price">사고 싶은 집값</label><span class="hint">비우면 살 수 있는 최대 집값만 계산해요</span><div class="unit"><input type="number" id="c_price" inputmode="numeric" placeholder="여기에 입력 (예: 80000)"><span>만원</span></div></div>
+    <div><label for="c_month">매달 낼 수 있는 대출 상환액</label><span class="hint">원금과 이자를 합친 금액</span><div class="unit"><input type="number" id="c_month" inputmode="numeric" placeholder="여기에 입력 (예: 200)"><span>만원</span></div></div>
+    <div><label for="c_inc">연소득 (부부 합산, 세전)</label><span class="hint">DSR 한도와 정책대출 자격 확인용</span><div class="unit"><input type="number" id="c_inc" inputmode="numeric" placeholder="여기에 입력 (예: 9000)"><span>만원</span></div></div>
+    <div><label for="c_etc">이사·인테리어 예산</label><span class="hint">안 할 거면 0</span><div class="unit"><input type="number" id="c_etc" inputmode="numeric" placeholder="여기에 입력 (예: 1000)"><span>만원</span></div></div>
+    <div><label for="c_reg">사려는 지역</label><select id="c_reg"><option value="reg">서울 전역·경기 규제지역</option><option value="cap">그 외 수도권</option><option value="local">지방</option></select></div>
+    <div><label for="c_loan">대출 종류와 금리</label><select id="c_loan"><option value="bank">은행 주담대 · 연 4.9%</option><option value="bogeum">보금자리론 · 연 5.1%</option><option value="didim">디딤돌 · 연 3.5%</option><option value="baby">신생아특례 · 연 3.0%</option><option value="self">금리 직접 입력</option></select></div>
+    <div><label for="c_rate">적용 금리</label><div class="unit"><input type="number" id="c_rate" step="0.1" value="4.9"><span>%</span></div></div>
+    <div><label for="c_years">대출 기간</label><select id="c_years"><option value="30">30년</option><option value="40">40년</option></select></div>
+  </div>
+  <p class="note">주택 수·생애최초 여부는 위 "지금 상황"의 답을 그대로 써요. 계산기에 넣은 숫자는 이 화면에서만 쓰이고, 얼마나 보낼지는 아래에서 따로 골라요.</p>
+</div>
+</template>
+
+<template id="pubT">
+<div class="pub">
+  <p><b>계산기 숫자를 얼마나 알려 주실지 골라 주세요.</b><br>정확한 숫자를 주시면 대출이 실제로 얼마나 나오는지, 어느 단지까지 닿는지 훨씬 정확하게 골라 드릴 수 있어요. 구간만 주셔도 추천은 가능하지만, 경계에 있는 단지는 빠질 수 있어요.</p>
+  <div id="pubrows"></div>
+</div>
+</template>
+
+<script>
+{
+const O={yn:['예','아니요'],ynm:['예','아니요','모르겠음']};
+const S=[
+ {id:'s0',t:'시작하기',q:[
+  {id:'mode',l:'이 설문에 얼마나 정성을 들이실 건가요',k:'r',req:1,cls:'mode',h:'"자세히"를 고르면 세부 질문이 더 펼쳐지고, 그만큼 추천이 정확해져요',o:['간단히 · 핵심 질문만 (약 3분)','자세히 · 세부 질문까지 (약 8분)']}]},
+ {id:'s1',t:'지금 상황',lead:'대출 한도와 정책대출 자격이 여기서 갈려요.',q:[
+  {id:'age',l:'나이대',k:'r',req:1,o:['20대','30대 초반','30대 후반','40대','50대 이상']},
+  {id:'fam',l:'같이 살 가족',k:'r',req:1,o:['혼자','부부 둘','부부+아이','부모님과 함께','기타']},
+  {id:'marry',m:1,l:'결혼 여부',k:'r',req:1,h:'신혼부부 정책대출 자격 확인용',o:['미혼','결혼 예정','결혼 7년 이내','결혼 7년 넘음']},
+  {id:'kids',m:1,l:'자녀 수',k:'r',o:['없음','1명','2명','3명 이상']},
+  {id:'kage',m:1,l:'아이 나이',k:'c',o:['미취학','초등','중·고등'],show:['kids',['1명','2명','3명 이상']]},
+  {id:'baby',m:1,l:'최근 2년 안에 출산했거나 출산 예정인가요',k:'r',opt:1,h:'신생아특례대출(금리가 가장 낮은 정책대출) 자격 확인용이에요. 답하기 싫으면 넘어가도 돼요',o:['예','아니요','말하고 싶지 않음']},
+  {id:'live',l:'지금 사는 형태',k:'r',req:1,o:['전세','월세','자가','부모님 집','기타']},
+  {id:'end',m:1,l:'지금 집 계약 만기',k:'t',h:'돈이 풀리는 시점에 맞춰 일정을 짜요',ph:'예: 2027년 8월',show:['live',['전세','월세']]},
+  {id:'own',l:'지금 집을 가지고 있나요',k:'r',req:1,o:['무주택','1주택(팔고 갈아탈 예정)','1주택(유지)','2주택 이상']},
+  {id:'home',m:1,l:'지금 사는 집 이야기',k:'l',opt:1,h:'더 자세한 추천을 원하시면 지금 사는 집(또는 가진 집)에 대해 적어 주세요. 동네·단지·평형, 보증금이나 시세, 좋은 점과 불편한 점을 알면 갈아탈 곳을 더 잘 고를 수 있어요'},
+  {id:'first',l:'집을 사는 게 처음인가요 (생애최초)',k:'r',req:1,o:['예','아니요','잘 모르겠음']}]},
+ {id:'s2',t:'예산과 대출 계산',lead:'가진 돈과 매달 낼 수 있는 돈으로 실제로 살 수 있는 집값을 계산해요.',q:[
+  {k:'calc'},{k:'pub'},
+  {id:'when',l:'언제쯤 사고 싶나요',k:'r',req:1,o:['3개월 안','6개월 안','1년 안','1년 이후','좋은 매물이 나오면']}]},
+ {id:'s3',t:'출퇴근',q:[
+  {id:'work1',l:'내 직장 위치',k:'t',req:1,h:'가까운 역이나 동까지만',ph:'예: 서울역, 판교역, 여의도동'},
+  {id:'work2',l:'배우자·같이 사는 사람 직장 위치',k:'t',h:'없으면 비워 두세요',show:['fam',['부부 둘','부부+아이','부모님과 함께','기타']]},
+  {id:'way',l:'출근 방법',k:'r',req:1,o:['지하철·버스','자가용','둘 다']},
+  {id:'mins',l:'출근 시간, 문 앞에서 문 앞까지 최대',k:'r',req:1,o:['30분','45분','60분','75분','90분 이상도 괜찮음']},
+  {id:'remote',m:1,l:'출근 빈도',k:'r',o:['주 5일 출근','주 3~4일','주 1~2일','거의 재택']},
+  {id:'xfer',m:1,l:'환승이 싫은 정도',k:'s',ends:['환승 2번도 괜찮음','무조건 한 번에']}]},
+ {id:'s4',t:'집 조건',q:[
+  {id:'size',l:'원하는 크기',k:'c',req:1,h:'여러 개 골라도 돼요',o:['전용 40㎡대(15~18평)','59㎡(24~25평)','84㎡(33~34평)','그 이상','예산에 맞으면 상관없음']},
+  {id:'year',l:'연식',k:'r',req:1,h:'필자 의견: 15억 이하 집이라면 신축인지보다 입지를 먼저 보시길 권해요. 같은 돈이면 낡아도 입지 좋은 곳이 길게 보면 낫습니다',o:['신축(10년 이내)만','2000년대 이후','상관없음(낡아도 괜찮음)']},
+  {id:'scale',m:1,l:'단지 규모',k:'r',o:['대단지(1,000세대 이상) 선호','상관없음','작아도 조용한 곳 선호']}]},
+ {id:'s5',t:'생활과 동네',q:[
+  {id:'want',l:'살고 싶은 동네나 지역',k:'l',h:'이유도 적어 주시면 좋아요'},
+  {id:'avoid',m:1,l:'피하고 싶은 동네나 지역',k:'l'},
+  {id:'school',l:'학군 중요도',k:'s',ends:['상관없음','가장 중요']},
+  {id:'vibe',m:1,l:'동네 분위기',k:'r',o:['조용한 주거지','상권이 붙은 번화한 곳','상관없음']}]},
+ {id:'s6',t:'집을 대하는 생각',q:[
+  {id:'inv',l:'실거주와 투자 중 무게',k:'s',ends:['순수 실거주','투자 우선']},
+  {id:'stay',m:1,l:'얼마나 살 생각인가요',k:'r',o:['2~3년','5년 안팎','10년 이상','모르겠음']},
+  {id:'safe',m:1,l:'떨어질 때 덜 떨어지는 집 vs 오를 때 많이 오르는 집',k:'s',ends:['안정','상승']},
+  {id:'redev',l:'재개발에 관심이 있나요',k:'r',h:'빌라·주택을 사서 새 아파트 입주권을 받는 방식이에요',o:['예','아니요','설명을 먼저 듣고 싶음']},
+  {id:'redev2',l:'재개발 예정지에서 살 자신이 있나요',k:'r',h:'새 아파트가 되기 전까지 몇 년은 낡은 빌라·주택에서 살거나 세를 줘야 해요',o:['예, 살 수 있어요','몇 년이면 괜찮아요','살기는 어렵고 세를 주고 싶어요'],show:['redev',['예']]},
+  {id:'live2',l:'산 뒤 2년 실거주가 가능한가요',k:'r',req:1,h:'토지거래허가구역은 2년 실거주가 조건이에요',o:O.ynm}]},
+ {id:'s7',t:'우선순위',q:[
+  {id:'rank',l:'중요한 순서대로 골라 주세요',k:'g',req:1,h:'순위마다 하나씩',rows:['집값(예산 안)','출퇴근 시간','앞으로 오를 가능성','학군','생활 편의','새 집']},
+  {id:'never',m:1,l:'이것만은 절대 안 된다',k:'t',ph:'예: 반지하, 언덕, 1층'}]},
+ {id:'s8',t:'마무리',q:[
+  {id:'more',m:1,l:'더 알려 주고 싶은 것',k:'l'},
+  {id:'consent',l:'이 설문을 바탕으로 한 추천 글을 블로그에 공개해도 될까요',k:'r',req:1,o:['예(조건만 공개, 개인 정보 없음)','아니요(공개하지 않음)']},
+  {id:'contact',l:'결과를 받을 연락처',k:'t',h:'선택. 블로그 댓글로 확인해도 돼요'},
+  {k:'send'}]}];
+
+const $=i=>document.getElementById(i);
+const GF='https://docs.google.com/forms/d/e/1FAIpQLSeOa0REumzTQlTMlFQGoKh8d0GsZYlYjBEMikOV7KasZZSyzA/formResponse';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=q=>(q.m?'<span class="mtag">자세히</span>':'')+(q.req?'<span class="req">필수</span>':q.opt?'<span class="req" style="color:var(--sub)">선택</span>':'');
+const H=q=>q.h?`<span class="hint">${q.h}</span>`:'';
+const choice=(q,type,o,i)=>`<label><input type="${type}" name="${q.id}" id="${q.id}_${i}" value="${esc(o)}">${o}</label>`;
+const draw={
+ r:q=>`<div class="opts">${q.o.map((o,i)=>choice(q,'radio',o,i)).join('')}</div>`,
+ c:q=>`<div class="opts">${q.o.map((o,i)=>choice(q,'checkbox',o,i)).join('')}</div>`,
+ t:q=>`<input type="text" id="${q.id}" placeholder="여기에 입력하세요${q.ph?' · '+q.ph:''}">`,
+ l:q=>`<textarea id="${q.id}" placeholder="여기에 입력하세요"></textarea>`,
+ s:q=>`<div class="opts scale">${[1,2,3,4,5].map(n=>choice(q,'radio',n,n)).join('')}</div><div class="ends"><span>1 ${q.ends[0]}</span><span>5 ${q.ends[1]}</span></div>`,
+ g:q=>`<div class="scroll"><table class="rank"><tr><th></th>${q.rows.map((_,j)=>`<th>${j+1}순위</th>`).join('')}</tr>${q.rows.map((r,i)=>`<tr><td>${r}</td>${q.rows.map((_,j)=>`<td><input type="radio" name="rank_${i}" id="rank_${i}_${j}" value="${j+1}" aria-label="${r} ${j+1}순위"></td>`).join('')}</tr>`).join('')}</table></div>`};
+const qHtml=q=>{
+ if(q.k==='calc')return $('calcT').innerHTML;
+ if(q.k==='pub')return $('pubT').innerHTML;
+ if(q.k==='send')return `<div class="q"><button type="button" id="mk">답변 정리하기</button> <p id="miss"></p><textarea id="out" readonly placeholder="버튼을 누르면 답변 정리본이 여기에 나와요."></textarea><p><button type="button" id="send">답변 보내기</button> <button type="button" class="sec" id="cp">정리본 복사</button> <span id="cpm"></span></p><p id="sent" class="msg" role="status"></p><p class="draft">'답변 보내기'를 누르면 위 정리본이 그대로 전달돼요. 보내기 전에 '답변 정리하기'로 내용을 먼저 확인할 수 있어요.</p></div>`;
+ const lab=/[tl]/.test(q.k)?`<label for="${q.id}">${q.l}${R(q)}${H(q)}</label>`:`<span class="t">${q.l}${R(q)}${H(q)}</span>`;
+ const sub=q.show?` sub" hidden data-p="${q.show[0]}" data-v="${esc(q.show[1].join('|'))}`:'';
+ return `<div class="q${sub}${q.m?' minor':''}${q.cls?' '+q.cls:''}" id="q_${q.id}">${lab}${draw[q.k](q)}</div>`};
+// 부속 질문: 앞 질문 답이 맞을 때만 펼친다
+const toggle=()=>document.querySelectorAll('.sub').forEach(d=>{d.hidden=!d.dataset.v.split('|').includes(pick(d.dataset.p))});
+document.addEventListener('change',e=>{if(e.target.type==='radio')toggle();if(e.target.name==='mode')document.body.classList.toggle('full',e.target.value.startsWith('자세히'))});
+$('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${s.t}</a>`).join('');
+$('form').innerHTML=S.map(s=>`<section id="${s.id}"><h2>${s.t}</h2>${s.lead?`<p class="lead">${s.lead}</p>`:''}${s.q.map(qHtml).join('')}</section>`).join('');
+
+/* 공개 범위 고르기 */
+const PUB=[['cash','쓸 수 있는 현금','c_cash',[10000,20000,30000,50000],'어디서 나오는 돈인지','예: 전세보증금 2억, 예금 5천, 부모님 지원 3천'],['inc','연소득','c_inc',[5000,7000,10000,15000],'본인·배우자 나눠서','예: 본인 5,500 / 배우자 4,000'],['month','월 상환 가능액','c_month',[100,150,200,300],'지금 갚고 있는 대출 (신용대출·차 할부 등)','예: 신용대출 잔액 2천, 월 45만 / 차 할부 월 30만'],['price','사고 싶은 집값','c_price',[50000,70000,90000,120000,150000],'',''],];
+$('pubrows').innerHTML=PUB.map(([k,l,id,,dl,dp])=>`<div class="pubrow"><label for="p_${k}">${l}</label><select id="p_${k}"><option value="exact">정확히 알려 주기</option><option value="band">구간만 알려 주기</option><option value="none">알려 주지 않기</option></select></div>
+<div class="q more" id="px_${k}"><label for="pn_${k}">${l} (정확한 금액)</label><div class="unit"><input type="number" id="pn_${k}" data-c="${id}" inputmode="numeric" placeholder="여기에 입력"><span>만원</span></div>${dl?`<label for="pd_${k}" style="margin-top:10px;display:block">${dl}${k==='month'?'<span class="hint">기존 대출은 소득 기준 대출 한도(DSR)를 줄여서, 알면 한도를 정확히 계산할 수 있어요</span>':''}</label><input type="text" id="pd_${k}" placeholder="여기에 입력하세요 · ${dp}">`:''}</div>`).join('');
+// 정확히 → 금액 칸 펼침. 계산기 칸과 서로 맞춘다
+const pubShow=()=>PUB.forEach(([k,,id])=>{$('px_'+k).hidden=$('p_'+k).value!=='exact';$('pn_'+k).value=$(id).value});
+document.addEventListener('input',e=>{const c=e.target.dataset.c;if(c){$(c).value=e.target.value;calc()}else if(e.target.id?.startsWith('c_'))pubShow()});
+document.addEventListener('change',e=>{if(e.target.id?.startsWith('p_'))pubShow()});
+pubShow();
+
+/* 계산 */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:null};
+const pick=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:''};
+const won=m=>{m=Math.round(m);const e=Math.floor(m/10000),r=m%10000;return m<0?'-'+won(-m):(e?e+'억'+(r?' '+r.toLocaleString()+'만':''):r.toLocaleString()+'만')+'원'};
+const RATE={bank:4.9,bogeum:5.1,didim:3.5,baby:3.0};
+const pay=(P,rate,y)=>{if(P<=0)return 0;const r=rate/1200,n=y*12;return P*r/(1-(1+r)**-n)};
+// 2025.6.27·10.15 대책 기준 대략치. 2026.12 현재 바뀐 게 있으면 여기만 고치면 된다
+function rules(p){
+ const reg=$('c_reg').value,own=pick('own'),first=pick('first')==='예',loan=$('c_loan').value,inc=num('c_inc');
+ const multi=own==='1주택(유지)'||own==='2주택 이상';
+ let ltv=multi?(reg==='local'?0.6:0):reg==='reg'?(first?0.7:0.4):reg==='cap'?0.7:(first?0.8:0.7);
+ let cap=reg==='local'?Infinity:p<=150000?60000:p<=250000?40000:20000,why=[];
+ const policy={didim:{lim:first?30000:25000,price:50000,inc:first?7000:6000,n:'디딤돌'},baby:{lim:40000,price:90000,inc:20000,n:'신생아특례'},bogeum:{lim:first?42000:36000,price:60000,inc:7000,n:'보금자리론'}}[loan];
+ if(policy){
+  ltv=multi?0:Math.min(0.7,ltv||0.7);cap=Math.min(cap,policy.lim);
+  if(p>policy.price)why.push(`${policy.n}은 집값 ${won(policy.price)} 이하만 돼요`);
+  if(inc!=null&&inc>policy.inc)why.push(`${policy.n}은 소득 ${won(policy.inc)} 이하만 돼요`);
+  if(loan==='baby'&&pick('baby')!=='예')why.push('신생아특례는 2년 안 출산(예정)이어야 해요');
+  if(multi)why.push('정책대출은 무주택(또는 처분 조건 1주택)만 돼요');
+ }
+ if(multi&&reg!=='local')why.push('수도권에서 집을 유지한 채 하나 더 사면 주담대가 막혀 있어요');
+ return {ltv,cap,policy,why}}
+function costs(p){
+ const e=p/10000;let t=e<=6?1:e<=9?e*2/3-3:3;let tax=p*t/100*1.1;
+ if(pick('first')==='예'&&p<=120000)tax=Math.max(0,tax-200);
+ const br=(e<2?0.5:e<9?0.4:e<12?0.5:e<15?0.6:0.7)/100*1.1*p;
+ const law=p*0.002;return {tax,br,law,etc:num('c_etc')||0,sum:tax+br+law+(num('c_etc')||0)}}
+function check(p){
+ const cash=num('c_cash')||0,c=costs(p),rl=rules(p),rate=num('c_rate')||4.9,y=+$('c_years').value;
+ const need=Math.max(0,p-(cash-c.sum)),max=Math.min(p*rl.ltv,rl.cap),m=pay(need,rate,y);
+ const inc=num('c_inc'),stress=$('c_reg').value==='local'?0.75:1.5;
+ const dsrOk=rl.policy||inc==null?true:pay(need,rate+stress,y)*12<=inc*0.4;
+ const mon=num('c_month'),monOk=mon==null||m<=mon;
+ return {p,c,rl,need,max,m,m1:pay(need,rate+1,y),dsrOk,monOk,ok:need<=max&&dsrOk&&monOk&&cash>=c.sum,stress}}
+function maxPrice(){let lo=0,hi=500000;for(let i=0;i<40;i++){const md=(lo+hi)/2;check(md).ok?lo=md:hi=md}return Math.floor(lo/100)*100}
+let last=null;
+function calc(){
+ const box=$('res');
+ if(num('c_cash')==null){box.innerHTML='<p class="note">아래 칸에 쓸 수 있는 현금을 입력하면 여기에 결과가 나와요.</p>';last=null;return}
+ const top=maxPrice(),p=num('c_price');let h=`<div class="big"><div><small>내 조건으로 살 수 있는 집값</small><b>${won(top)}</b></div>`;
+ last={top};
+ if(p){const r=check(p);last.r=r;
+  h+=`<div class="${r.ok?'':'warn'}"><small>${won(p)} 집, 매달 상환액</small><b>${won(r.m)}</b></div><div><small>금리 1%p 오르면</small><b>${won(r.m1)}</b></div></div>
+  <table class="rows"><tr><td>취득세(지방교육세 포함)</td><td>${won(r.c.tax)}</td></tr><tr><td>중개수수료(부가세 포함)</td><td>${won(r.c.br)}</td></tr><tr><td>법무·등기 비용(대략 0.2%)</td><td>${won(r.c.law)}</td></tr><tr><td>이사·인테리어</td><td>${won(r.c.etc)}</td></tr><tr><td><b>부대비용 합계</b></td><td><b>${won(r.c.sum)}</b></td></tr><tr><td>집값에 넣을 수 있는 현금</td><td>${won(Math.max(0,num('c_cash')-r.c.sum))}</td></tr><tr><td><b>필요한 대출</b></td><td><b>${won(r.need)}</b></td></tr><tr><td>받을 수 있는 최대 대출 (LTV ${Math.round(r.rl.ltv*100)}%${isFinite(r.rl.cap)?', 한도 '+won(r.rl.cap):''})</td><td>${won(r.max)}</td></tr></table>`;
+  const w=[...r.rl.why];
+  if(r.need>r.max)w.push(`대출이 ${won(r.need-r.max)} 모자라요`);
+  if(!r.dsrOk)w.push(`소득 기준(DSR 40%, 스트레스 금리 +${r.stress}%p)으로는 이 대출이 어려워요`);
+  if(!r.monOk)w.push(`매달 낼 수 있다고 한 금액보다 ${won(r.m-num('c_month'))} 많아요`);
+  h+=`<div class="msg">${w.map(esc).join('<br>')}</div>`;
+ } else h+='</div>';
+ box.innerHTML=h+`<p class="note">금리는 2026년 11~12월 공시 기준 대략치예요(은행 주담대 신규 평균 4.98%, 보금자리론 5.0~5.3%, 디딤돌 2.85~4.15%, 신생아특례 1.8~4.5%). 대출 규제는 2025년 6·27, 10·15 대책 기준으로 단순화했어요. 실제 한도와 금리는 은행 상담에서 확인해야 해요.</p>`}
+$('c_loan').addEventListener('change',e=>{if(RATE[e.target.value])$('c_rate').value=RATE[e.target.value];calc()});
+document.addEventListener('input',e=>{if(e.target.closest('.calc')||/^(own|first|baby)_/.test(e.target.id))calc()});
+document.addEventListener('change',e=>{if(/^(own|first|baby)_|c_/.test(e.target.id))calc()});
+
+/* 정리본 */
+const band=(v,b)=>{let i=b.findIndex(x=>v<x);return i<0?won(b[b.length-1])+' 이상':i===0?won(b[0])+' 미만':won(b[i-1])+'~'+won(b[i])};
+function val(q){
+ if(q.k==='r'||q.k==='s')return pick(q.id);
+ if(q.k==='c')return [...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map(e=>e.value).join(', ');
+ if(q.k==='g')return q.rows.map((r,i)=>[pick('rank_'+i),r]).filter(x=>x[0]).sort((a,b)=>a[0]-b[0]).map(x=>x[0]+'. '+x[1]).join(' / ');
+ return $(q.id).value.trim()}
+$('mk').addEventListener('click',()=>{
+ const miss=[],lines=[];
+ S.forEach(s=>{lines.push(`\n[${s.t}]`);
+  if(s.id==='s2'){PUB.forEach(([k,l,id,b])=>{const v=num(id),m=$('p_'+k).value;if(v!=null&&m!=='none')lines.push(`${l}: ${m==='exact'?won(v):band(v,b)}`);const d=$('pd_'+k);if(m==='exact'&&d&&d.value.trim())lines.push(`  - ${d.value.trim()}`)});
+   lines.push(`지역 ${$('c_reg').selectedOptions[0].text} / ${$('c_loan').selectedOptions[0].text.split(' · ')[0]} ${$('c_rate').value}% / ${$('c_years').value}년`);
+   if(last&&$('p_cash').value!=='none')lines.push(`계산상 살 수 있는 집값: ${$('p_cash').value==='exact'?won(last.top):'약 '+won(Math.round(last.top/5000)*5000)}`)}
+  s.q.forEach(q=>{if(!q.id||$('q_'+q.id)?.hidden||(q.m&&!document.body.classList.contains('full')))return;const v=val(q);if(q.req&&!v)miss.push(q.l);if(v)lines.push(`${q.l}: ${v}`)})});
+ const used=S.find(x=>x.id==='s7').q[0].rows.map((_,i)=>pick('rank_'+i)).filter(Boolean);
+ if(new Set(used).size<used.length)miss.push('우선순위에 같은 순위가 겹쳐요');
+ $('miss').textContent=miss.length?'아직 안 채운 것: '+miss.join(', '):'';
+ $('out').value='맞춤 집 찾기 설문 답변'+lines.join('\n');
+});
+// 구글폼 응답으로 바로 저장(no-cors라 성공 여부는 못 읽음: 네트워크 오류만 잡는다)
+$('send').addEventListener('click',async()=>{
+ $('mk').click();const m=$('sent');
+ if($('miss').textContent){m.textContent='필수 질문을 먼저 채워 주세요. 버튼 위에 빠진 질문이 적혀 있어요.';$('miss').scrollIntoView({block:'center'});return}
+ $('send').disabled=true;m.textContent='보내는 중이에요…';
+ try{await fetch(GF,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.2100056472':$('out').value})});
+  m.textContent='보냈어요. 고맙습니다! 공개에 동의하셨다면 블로그에 브리핑 글이 올라와요.'}
+ catch(e){$('send').disabled=false;m.textContent='전송이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('cpm').textContent='복사했어요'}catch(e){$('out').select();$('cpm').textContent='복사가 막혀 있어요. 선택된 글을 길게 눌러 복사해 주세요'}});
+}
+</script>
+</body>
+</html>
